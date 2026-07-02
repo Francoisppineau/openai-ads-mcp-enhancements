@@ -1,0 +1,55 @@
+--- a/dist/tools/campaigns.js
++++ b/dist/tools/campaigns.js
+@@ -50,7 +50,10 @@
+         const error = budgetGuard(budgetUsd, input.confirm_budget === true);
+         if (error)
+             return [null, error];
+-        body.budget = { lifetime_spend_limit_micros: usdToMicros(budgetUsd) };
++        if (input.budget_type !== undefined && input.budget_type !== "lifetime" && input.budget_type !== "daily")
++            return [null, badRequest("budget_type must be lifetime or daily.")];
++        const budgetKey = input.budget_type === "daily" ? "daily_spend_limit_micros" : "lifetime_spend_limit_micros";
++        body.budget = { [budgetKey]: usdToMicros(budgetUsd) };
+     }
+     else if (create) {
+         return [null, badRequest("budget_usd is required.")];
+@@ -75,6 +78,16 @@
+             return [null, badRequest("mode must be product_feed when provided.")];
+         body.mode = input.mode;
+     }
++    if (input.bidding_type !== undefined && input.bidding_type !== null) {
++        if (input.bidding_type !== "impressions" && input.bidding_type !== "clicks")
++            return [null, badRequest("bidding_type must be impressions or clicks.")];
++        body.bidding_type = input.bidding_type;
++    }
++    if (input.conversion_event_setting_ids !== undefined && input.conversion_event_setting_ids !== null) {
++        if (!Array.isArray(input.conversion_event_setting_ids))
++            return [null, badRequest("conversion_event_setting_ids must be an array of ids.")];
++        body.conversion_event_setting_ids = input.conversion_event_setting_ids;
++    }
+     const [targeting, targetingError] = locationsPayload(input.locations);
+     if (targetingError)
+         return [null, targetingError];
+@@ -187,7 +200,7 @@
+     },
+     {
+         name: "create_campaign",
+-        description: "Create an OpenAI Ads campaign, safely paused by default, with a guarded lifetime budget.",
++        description: "Create an OpenAI Ads campaign, safely paused by default, with a guarded lifetime budget. Set bidding_type to 'clicks' (CPC) or 'impressions' (CPM); defaults to impressions. Ad groups must use billing_event matching the campaign: click for a clicks campaign, impression for an impressions campaign.",
+         inputSchema: {
+             name: z.string(),
+             budget_usd: z.number(),
+@@ -196,10 +209,13 @@
+             start_time: z.number().int().optional(),
+             end_time: z.number().int().optional(),
+             mode: z.enum(["product_feed"]).optional(),
++            bidding_type: z.enum(["impressions", "clicks"]).optional(),
++            budget_type: z.enum(["lifetime", "daily"]).optional(),
++            conversion_event_setting_ids: z.array(z.string()).optional(),
+             locations: z.any().optional(),
+             confirm_budget: z.boolean().default(false),
+         },
+-        argNames: ["name", "budget_usd", "status", "description", "start_time", "end_time", "mode", "locations", "confirm_budget"],
++        argNames: ["name", "budget_usd", "status", "description", "start_time", "end_time", "mode", "bidding_type", "budget_type", "conversion_event_setting_ids", "locations", "confirm_budget"],
+         writes: true,
+         destructive: true,
+         openWorld: true,

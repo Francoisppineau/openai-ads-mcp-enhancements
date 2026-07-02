@@ -1,0 +1,16 @@
+This project builds on and includes modified files from:
+
+  openai-ads-mcp  (v0.1.6)
+  https://github.com/trakkr-aisearch/openai-ads-mcp
+  Copyright (c) Trakkr
+  Licensed under the MIT License.
+
+Modified files in patch/dist/ (dist/tools/campaigns.js, dist/core.js) are
+derivative works of the above and remain under the MIT License. The changes
+are described in README.md and shown in patch/*.patch.
+
+All other files in this repository (documentation, guide, skill, apply script)
+are original works Copyright (c) 2026 François Pineau, MIT License.
+
+"OpenAI Ads" and "ChatGPT Ads" are properties of OpenAI. This project is not
+affiliated with or endorsed by OpenAI or Trakkr.

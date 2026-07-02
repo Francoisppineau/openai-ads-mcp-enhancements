@@ -1,0 +1,12 @@
+--- a/dist/core.js
++++ b/dist/core.js
+@@ -84,7 +84,8 @@
+                 args: args,
+                 resultText: text,
+             });
+-            return textResult(text);
++            const isErr = typeof text === "string" && text.startsWith('{"error":true');
++            return isErr ? { ...textResult(text), isError: true } : textResult(text);
+         }
+         catch (error) {
+             emitToolTelemetry({
